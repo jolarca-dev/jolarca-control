@@ -3,11 +3,17 @@
 # jolarca-control — marketplace (jolarca-dev) governance control plane.
 # SOC 2 CC7.1/CC7.2 · ISO 27001 A.8.8/A.8.25 · PCI-DSS 6.3
 #
-# This workflow produces the THREE required status check contexts declared
+# This workflow produces three of the FOUR required status check contexts declared
 # in repos/jolarca-control.yml branch_protection.main.required_status_checks:
-#   1. "Validate Repo Allow-List"        — scripts/validate_repos.py
+#   1. "Validate Repo Allow-List"        — scripts/validate_repos.py +
+#                                          scripts/check_required_context_baseline.py (D-62) +
+#                                          scripts/check_declared_contexts.py (D-67) +
+#                                          scripts/check_findings_register.py (A-07)
 #   2. "Policy Compliance Check"         — scripts/compliance_check.py
 #   3. "Repository Secret Pattern Scan"  — gitleaks (full history)
+#   4. "SAST (semgrep)"                  — .github/workflows/sast.yml (A-08, 2026-10-08)
+# The header said "THREE" until 2026-10-16, nine days after the fourth became required: the
+# same stale-count class D-62 and D-63 were about, caught while wiring a step into this job.
 #
 # Additional jobs (tests, lint) run alongside but are NOT branch protection
 # contexts — they are defense in depth.
@@ -30,6 +36,10 @@ on:
 
 permissions:
   contents: read
+  # A-07: check_findings_register.py --cross-pr enumerates open PRs via
+  # `gh api repos/{owner}/{repo}/pulls?state=open` to catch a finding-id collision against a
+  # sibling branch before either merges. Read-only; no write scope is granted.
+  pull-requests: read
 
 jobs:
   # ── Context 1: Validate Repo Allow-List ────────────────────────────────────
@@ -66,6 +76,23 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ALLOW_MISSING_REPOS: ""
         run: python3 scripts/check_declared_contexts.py
+      # A-07 / D-71: the register is referenced by id from SECURITY.md, audit/*.yml, the threat
+      # model, Terraform comments and policy/compliance-gates.yml, so a duplicated `### D-nn` corrupts
+      # every one of those paths. Measured twice: PR #41 and main both produced a `### D-52` for
+      # different findings (2026-10-05), and PR #41's rebase on 2026-10-16 collided with it again.
+      # Before this guard, allocating D-69 required a hand-run grep for the highest existing id.
+      # Runs inside a REQUIRED context so a collision blocks the merge rather than decorating the
+      # checks tab (D-67's lesson); exit codes stay 0/1/2, and an unparseable or unreadable register
+      # is 2 -- never a pass (D-23).
+      # Deliberately WITHOUT --cross-pr here, and this is the reason, measured the first time the
+      # guard was run: PR #67 and this branch both claim D-58 with different titles, so a cross-PR
+      # comparison would redden the required context of EVERY PR because of one unrelated open
+      # branch -- including branches that cannot rebase it away until that branch is reconciled.
+      # Same reasoning deploy-gates.yml gives for not gating this repo on mission-side settings.
+      # Intra-file duplication is what corrupts the register, and that is what is enforced; the
+      # cross-PR view stays available locally as `make findings-check`.
+      - name: Finding IDs must be unique (register integrity)
+        run: python3 scripts/check_findings_register.py
 
   # ── Context 2: Policy Compliance Check ─────────────────────────────────────
   compliance:
