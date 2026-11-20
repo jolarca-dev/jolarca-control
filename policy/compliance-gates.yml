@@ -326,15 +326,26 @@ exceptions:
         disables, exit 2 on ANSI input) + prevent_destroy on every repository + four required status
         checks with strict=true. The gate deliberately still reports the gap; the allowance below is a
         dated acceptance, not a silencing.
+        RE-VERIFIED LIVE 2026-11-21 (gh api repos/jolarca-dev/jolarca-control/environments/production):
+        can_admins_bypass=false, protection_rules=[wait_timer:30, required_reviewers]. But the single
+        reviewer IS the sole operator (JourneyOfLife) and prevent_self_review=false, so self-approval
+        remains possible: this is an intent checkpoint that leaves a record, NOT separation of duties.
+        The gap is therefore still OPEN — the exception is RENEWED, not closed; closing it would
+        describe a configured control as enforced (AGENTS.md §6). Renewal was directed by the operator
+        2026-11-21; per §1 the approval event is the merge of the PR carrying this entry, and the
+        proof it landed is scripts/check_exception_lapse.py returning 0 on a dated register, not the
+        date field alone.
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-10-16"
-      expires: "2026-11-16"
+      # Renewed 2026-11-21 (was approved_on/expires 2026-10-16 / 2026-11-16, which had LAPSED with
+      # every gate green — the exact gap check_exception_lapse.py now closes). Approval event = merge.
+      approved_on: "2026-11-21"
+      expires: "2027-02-19"
       exit_trigger: >-
         Add a required reviewer to the `production` environment (Settings -> Environments ->
         production) and remove the ALLOW_UNPROTECTED_* strings from both deploy-gates.yml and
         compliance-scan.yml in the same PR. Do NOT enable "prevent self-review": this organisation has
         one member and that option would wedge every deploy. Whether solo self-approval is otherwise
-        permitted is unmeasured and named as the open question in D-58/D-70. On 2026-11-16 the gate goes
+        permitted is unmeasured and named as the open question in D-58/D-70. On 2027-02-19 the gate goes
         red by itself (D-25) — a lapse is closed by a PR that restates the controls, not by silence.
     - id: "D-04"
       gate: "required_approving_review_count = 0"

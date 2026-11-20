@@ -97,3 +97,11 @@ jobs:
       # metadata only.
       - name: Credential expiry register is dated and unexpired (D-80)
         run: bash scripts/check_secret_inventory.sh
+      # Same class, different register: policy/compliance-gates.yml exceptions.active carries a
+      # dated `expires` per D-25, but compliance_check.py never reads it, so a lapsed risk
+      # acceptance stays green forever. Measured 2026-11-21 D-58 (apply needs human approval) had
+      # lapsed on 2026-11-16 unnoticed. Advisory here for the same reason as the step above: the
+      # register has a known lapse today, so a required red would wedge every PR (A-01/D-90). The
+      # precondition to promote it to a required context is a lapse-free register, not a weaker gate.
+      - name: Risk-acceptance exceptions are dated and unexpired
+        run: python3 scripts/check_exception_lapse.py

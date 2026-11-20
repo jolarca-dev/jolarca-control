@@ -3,7 +3,7 @@
 # ──────────────────────────────────────────────────────────────────────────────
 
 .PHONY: help setup validate compliance context-parity context-baseline backup adoption-block drift fleet-audit org-audit readiness \
-        first-commit evidence-check evidence-register findings-check gate-parity secrets-inventory \
+        first-commit evidence-check evidence-register findings-check gate-parity secrets-inventory exceptions-lapse \
         apply-path-trigger toolchain-catalogue toolchain-baseline \
         init fmt fmt-check lint tf-validate py-lint py-fmt-check py-type sh-lint yaml-lint \
         test plan apply list-repos count-repos clean backup-timer-install backup-timer-status
@@ -118,6 +118,17 @@ gate-parity: ## Every gate must have a fixture, and every fixture must actually 
 # Promote it to a required context only once the row carries a real date.
 secrets-inventory: ## Fail if a dated credential is expired, imminent, or has an unknown expiry
 	bash scripts/check_secret_inventory.sh
+
+# The risk-acceptance register (policy/compliance-gates.yml exceptions.active) carries an ISO-8601
+# `expires` per D-25, but compliance_check.py never reads it — measured 2026-11-21, D-58 (apply
+# needs human approval) had lapsed on 2026-11-16 with every gate green. This gate closes that
+# asymmetry with its credential-register twin above. Deliberately NOT a `lint` prerequisite: D-58
+# is lapsed today, so a permanently-red local gate would train everyone to ignore red (AGENTS.md
+# §7 / the secrets-inventory note). It runs in the advisory Deploy Gates job; promotion to a
+# required context is the operator's call, once the register holds no lapses.
+#   0 every active exception is dated, approved, unexpired · 1 findings · 2 could not verify
+exceptions-lapse: ## Fail if a risk-acceptance exception is lapsed, undated, or unapproved
+	python3 scripts/check_exception_lapse.py
 
 # Would this branch's diff arm a production apply, and who authored it? (D-81)
 # apply.yml triggers on `push: main` for repos/**, policy/**, *.tf, *.tfvars and itself, then
