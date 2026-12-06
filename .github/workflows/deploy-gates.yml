@@ -103,5 +103,11 @@ jobs:
       # lapsed on 2026-11-16 unnoticed. Advisory here for the same reason as the step above: the
       # register has a known lapse today, so a required red would wedge every PR (A-01/D-90). The
       # precondition to promote it to a required context is a lapse-free register, not a weaker gate.
+      # Measured 2026-12-06: the step above (check_secret_inventory.sh) exits 1 on main — a
+      # key-custody.md row carries `expiry unknown` — and has no continue-on-error, so GitHub then
+      # SKIPS every later step. Without the `if` below this gate reports "skipped", never prints its
+      # own verdict, and register lapses stay invisible — the inert-gate trap AGENTS.md §7 / D-22
+      # exist to prevent. `!cancelled()` runs it after a prior failure but not on workflow cancel.
       - name: Risk-acceptance exceptions are dated and unexpired
+        if: ${{ !cancelled() }}
         run: python3 scripts/check_exception_lapse.py
