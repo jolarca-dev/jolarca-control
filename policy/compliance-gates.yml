@@ -326,22 +326,36 @@ exceptions:
         disables, exit 2 on ANSI input) + prevent_destroy on every repository + four required status
         checks with strict=true. The gate deliberately still reports the gap; the allowance below is a
         dated acceptance, not a silencing.
+        RE-VERIFIED LIVE 2026-11-21 (gh api repos/jolarca-dev/jolarca-control/environments/production):
+        can_admins_bypass=false, protection_rules=[wait_timer:30, required_reviewers]. But the single
+        reviewer IS the sole operator (JourneyOfLife) and prevent_self_review=false, so self-approval
+        remains possible: this is an intent checkpoint that leaves a record, NOT separation of duties.
+        The gap is therefore still OPEN — the exception is RENEWED, not closed; closing it would
+        describe a configured control as enforced (AGENTS.md §6). Renewal was directed by the operator
+        2026-11-21; per §1 the approval event is the merge of the PR carrying this entry, and the
+        proof it landed is scripts/check_exception_lapse.py returning 0 on a dated register, not the
+        date field alone.
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-10-16"
-      expires: "2026-11-16"
+      # Renewed 2026-11-21 (was approved_on/expires 2026-10-16 / 2026-11-16, which had LAPSED with
+      # every gate green — the exact gap check_exception_lapse.py now closes). Approval event = merge.
+      approved_on: "2026-11-21"
+      expires: "2027-02-19"
       exit_trigger: >-
         Add a required reviewer to the `production` environment (Settings -> Environments ->
         production) and remove the ALLOW_UNPROTECTED_* strings from both deploy-gates.yml and
         compliance-scan.yml in the same PR. Do NOT enable "prevent self-review": this organisation has
         one member and that option would wedge every deploy. Whether solo self-approval is otherwise
-        permitted is unmeasured and named as the open question in D-58/D-70. On 2026-11-16 the gate goes
+        permitted is unmeasured and named as the open question in D-58/D-70. On 2027-02-19 the gate goes
         red by itself (D-25) — a lapse is closed by a PR that restates the controls, not by silence.
     - id: "D-04"
       gate: "required_approving_review_count = 0"
       risk: "SOC 2 CC8.1 / ISO 27001 A.8.32 — a single operator can merge their own change without review, bypassing the four-eyes principle."
       compensating_control: "required status checks + signed operator commits + enforce_admins + apply.yml plan-refusal gate + prevent_destroy. CODEOWNERS was removed from this list 2026-09-25: it is configured but inert (D-20), so it compensates for nothing."
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-09-25"
+      # RENEWED 2026-12-08 (agent pass): live required_approving_review_count=0 and the org has
+      # one member — the exit trigger (second operator) is unmet, so this is a dated RENEWAL, not
+      # a close. Approval event = merge of the PR carrying this entry (AGENTS.md §1).
+      approved_on: "2026-12-08"
       # Every entry here MUST carry an ISO-8601 `expires` date and an
       # `approved_by`. The 90-day rule above is only auditable if the expiry is
       # a DATE: an event-only expiry ("when X happens") has no deadline and can
@@ -350,7 +364,7 @@ exceptions:
       # intended event; `expires` records when the acceptance lapses regardless.
       # A lapse is closed by a PR that restates the compensating controls — not
       # by silence.
-      expires: "2026-12-24"
+      expires: "2027-03-08"
       exit_trigger: "second-operator onboarding — raise the count to 1 in the same PR that resolves D-20 and replaces the individual CODEOWNERS entries with real jolarca-dev teams"
     - id: "D-05"
       gate: "require_signed_commits = false at branch-protection level"
@@ -365,8 +379,10 @@ exceptions:
       risk: "SOC 2 CC8.1 / ISO 27001 A.8.32 — the release-to-commit audit trail can be rewritten after the fact, and this control plane cannot currently detect that it was."
       compensating_control: "Squash-only linear history with required conversation resolution; every merge is a PR carrying a recorded plan. Tag mutation remains undetected."
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-09-25"
-      expires: "2026-12-24"
+      # RENEWED 2026-12-08 (agent pass): live `gh api orgs/jolarca-dev` returns plan "free"; tag
+      # protection still requires the Team tier, so the exit trigger is unmet. Approval event = merge.
+      approved_on: "2026-12-08"
+      expires: "2027-03-08"
       # Not a soft target. Verified 2026-09-25: org-level rulesets return
       # HTTP 403 "Upgrade to GitHub Team" (the org is on the Free plan) and the
       # classic /tags/protection API returns HTTP 404 — GitHub removed it.
@@ -434,8 +450,11 @@ exceptions:
         prevents any FUTURE PCI-DSS operational repo from going public without
         the same documented_risk_acceptance pattern.
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-09-30"
-      expires: "2026-12-29"
+      # RENEWED 2026-12-08 (agent pass): live repos/jolarca-payments.yml launch_status is still
+      # `planned` (not operational) and the repo remains public — the exit trigger is unmet.
+      # Approval event = merge (§1).
+      approved_on: "2026-12-08"
+      expires: "2027-03-08"
       exit_trigger: >-
         jolarca-payments promoted to operational launch_status AND either (a)
         flipped private, or (b) risk acceptance re-authorised with fresh
@@ -456,8 +475,10 @@ exceptions:
         secret_scan gate prevent secrets entering git. The control plane
         holds Terraform definitions and YAML declarations, not payment data.
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-09-30"
-      expires: "2026-12-29"
+      # RENEWED 2026-12-08 (agent pass): deliberate public per ADR-0007; the org now has 0 private
+      # repos (live), so the public-visibility acceptance stands unchanged. Approval event = merge.
+      approved_on: "2026-12-08"
+      expires: "2027-03-08"
       exit_trigger: >-
         jolarca-control flipped private (would require ADR-0007 reversal)
         or risk acceptance re-authorised with fresh 90-day expiry.
@@ -477,8 +498,11 @@ exceptions:
         secret_scan gate prevent secrets entering git. All repos now
         declared public with internal classification.
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-09-30"
-      expires: "2026-12-29"
+      # RENEWED 2026-12-08 (agent pass): GitHub's public migration is the steady state (live: 0
+      # non-public repos in the org); the exit trigger (flip back to private) is unmet. Approval
+      # event = merge (§1).
+      approved_on: "2026-12-08"
+      expires: "2027-03-08"
       exit_trigger: >-
         Repos flipped back to private, or risk acceptance re-authorised
         with fresh 90-day expiry.
@@ -536,6 +560,84 @@ exceptions:
         in `.github` plus the sibling repos repointed to policy/contact-addresses.yml;
         the Gmail aliases reduced to forwarding and the base mailbox removed from
         GitHub account public visibility.
+    # ---- Two PROPOSED entries, drafted 2026-11-21 (agent pass). Per AGENTS.md §1 an
+    # approval exists only in a dated record whose approval event is the MERGE of the PR
+    # carrying it (cf. the D-91 note above) — these are NOT effective, and must not be
+    # cited as accepted, until the operator merges them. Named ids, not D-nn, because
+    # check_findings_register.py treats any undefined `D-nn` token in tracked text as a
+    # dangling citation; the referenced findings (D-93, D-46, D-94, D-15, D-61, D-56,
+    # D-25, D-02) are all defined headings in docs/drift-findings.md.
+    - id: "vendor-ruleset-required-checks-2026-11"
+      gate: >-
+        jolarca-vendor (tier: governance, gdpr + pci-dss) declares required context `lint`
+        in repos/jolarca-vendor.yml, but its LIVE ruleset 24138288 enforces ZERO required
+        status checks, and the declared check cannot be brought into Terraform custody
+        inertly at provider integrations/github 6.13.0.
+      risk: >-
+        PCI-DSS Req 6.5, SOC 2 CC6.1/CC8.1, ISO 27001 A.8.31 — a pull request to
+        jolarca-vendor main can merge with no status check having run. scripts/drift_detect.py
+        already exits 1 naming it, but nothing on the merge path consumes that verdict (D-67
+        shape: real finding, zero teeth). This is not a visibility gap; it is an enforcement gap.
+      compensating_control: >-
+        VERIFIED LIVE 2026-11-21 (gh api rulesets/24138288): the ruleset still carries a
+        pull_request rule plus deletion / non_fast_forward / required_linear_history, so main is
+        NOT directly pushable — only the required-CHECK is absent, not the required-PR. The `lint`
+        job runs and is observed success on vendor main (CI run 37215064101), so the context is
+        producible and does not trip the D-90 unsatisfiable-check trap. The reason Terraform cannot
+        own it today is measured, not assumed: provider 6.13.0 omits
+        require_extra_approval_for_unattributed_changes and dismissal_restriction, both live on
+        vendor, and the consent-style 3-boolean mirror would DELETE vendor's pull_request rule
+        (docs/state-migration-runbook.md Step 6b-vendor). NOT IN PLACE: GitHub does not itself
+        require the `lint` check on merge — enforcement is by convention until the provider bump.
+      related_finding: >-
+        docs/drift-findings.md D-93, D-46, D-94; docs/state-migration-runbook.md Step 6b-vendor.
+      approved_by: "Gintaras Kazlauskas"
+      approved_on: "2026-11-21"
+      expires: "2027-02-19"
+      exit_trigger: >-
+        integrations/github models require_extra_approval_for_unattributed_changes and
+        dismissal_restriction; author a faithful vendor mirror that plans `no-op`, import it
+        (operator, §5), then add required_check `lint` to rulesets.tf and re-read the live ruleset
+        to confirm required_status_checks is non-empty. AGENTS.md §7: prove the check passing
+        (lint success 37215064101), not merely producible. A lapse goes red by restating controls
+        in a PR (D-25), never by silence.
+      blocked_by: "provider 6.13.0 ruleset schema gap — see docs/drift-findings.md D-94"
+    - id: "github-disclosure-host-2026-11"
+      gate: >-
+        The org `.github` repository — which publishes the org-wide SECURITY.md disclosure
+        channel and default community health files — is NOT declared in repos/, NOT in
+        Terraform state, and is EXCLUDED from drift detection (`health_repo_excluded: .github`).
+        It runs with secret_scanning disabled and zero required status checks.
+      risk: >-
+        SOC 2 CC6.1/CC7.x, ISO 27001 A.5.14, GDPR Art 32 — the disclosure address an attacker
+        wants victims to email lives in the one repo this control plane neither declares, imports
+        nor drift-checks (compounds D-15: files/SECURITY.md here is only a reference copy; the
+        live channel is hand-edited in `.github`). A hand-edited, un-scanned, unprotected control
+        surface has no review and no integrity check on the disclosure path.
+      compensating_control: >-
+        `.github` is created/managed by health-repo.tf (module github_org), not the fleet
+        allow-list, so it is not an unknown object to the org — boundary-5 (allow-list-vs-live)
+        targets fleet repos, and the exclusion is deliberate and named, not silent. Content is
+        low-trust: community health files and a reference copy of SECURITY.md. VERIFIED LIVE
+        2026-11-21 (gh api repos/jolarca-dev/.github): security_and_analysis secret_scanning =
+        disabled, dependabot_security_updates = disabled, /branches/main/protection contexts = [].
+        NOT IN PLACE: no required check, no secret scanning, no drift detection, hand-edited.
+        This entry records and OWNS the exclusion; it does NOT certify the disclosure channel.
+      owner: "Gintaras Kazlauskas (organization owner; sole operator, solo era)"
+      related_finding: >-
+        docs/drift-findings.md D-15, D-93; policy/contact-addresses.yml; health-repo.tf.
+      approved_by: "Gintaras Kazlauskas"
+      approved_on: "2026-11-21"
+      expires: "2027-02-19"
+      exit_trigger: >-
+        Either (a) declare `.github` in repos/ and import into state so its protection is
+        reconciled — but ONLY after the D-61 reconcile-to-zero precondition holds, since
+        declaring it bumps the drift baseline and arms apply.yml on a ruleset create that
+        check_plan_safety.sh refuses; or (b) enable secret scanning on `.github` and move the
+        live disclosure content under a required-check workflow. Whichever route, delete this
+        exclusion entry in the same PR that lands it — an owner-less silent exclusion is the
+        one option D-93 forbids.
+      blocked_by: "D-61 reconcile-to-zero ordering — declaring it now arms an apply the brake refuses"
 
   # Findings that are NOT accepted exceptions. Listed here so this file cannot
   # be read as a clean bill of health: an exception register that only records
