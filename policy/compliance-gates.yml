@@ -352,7 +352,10 @@ exceptions:
       risk: "SOC 2 CC8.1 / ISO 27001 A.8.32 — a single operator can merge their own change without review, bypassing the four-eyes principle."
       compensating_control: "required status checks + signed operator commits + enforce_admins + apply.yml plan-refusal gate + prevent_destroy. CODEOWNERS was removed from this list 2026-09-25: it is configured but inert (D-20), so it compensates for nothing."
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-09-25"
+      # RENEWED 2026-12-08 (agent pass): live required_approving_review_count=0 and the org has
+      # one member — the exit trigger (second operator) is unmet, so this is a dated RENEWAL, not
+      # a close. Approval event = merge of the PR carrying this entry (AGENTS.md §1).
+      approved_on: "2026-12-08"
       # Every entry here MUST carry an ISO-8601 `expires` date and an
       # `approved_by`. The 90-day rule above is only auditable if the expiry is
       # a DATE: an event-only expiry ("when X happens") has no deadline and can
@@ -361,7 +364,7 @@ exceptions:
       # intended event; `expires` records when the acceptance lapses regardless.
       # A lapse is closed by a PR that restates the compensating controls — not
       # by silence.
-      expires: "2026-12-24"
+      expires: "2027-03-08"
       exit_trigger: "second-operator onboarding — raise the count to 1 in the same PR that resolves D-20 and replaces the individual CODEOWNERS entries with real jolarca-dev teams"
     - id: "D-05"
       gate: "require_signed_commits = false at branch-protection level"
@@ -376,8 +379,10 @@ exceptions:
       risk: "SOC 2 CC8.1 / ISO 27001 A.8.32 — the release-to-commit audit trail can be rewritten after the fact, and this control plane cannot currently detect that it was."
       compensating_control: "Squash-only linear history with required conversation resolution; every merge is a PR carrying a recorded plan. Tag mutation remains undetected."
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-09-25"
-      expires: "2026-12-24"
+      # RENEWED 2026-12-08 (agent pass): live `gh api orgs/jolarca-dev` returns plan "free"; tag
+      # protection still requires the Team tier, so the exit trigger is unmet. Approval event = merge.
+      approved_on: "2026-12-08"
+      expires: "2027-03-08"
       # Not a soft target. Verified 2026-09-25: org-level rulesets return
       # HTTP 403 "Upgrade to GitHub Team" (the org is on the Free plan) and the
       # classic /tags/protection API returns HTTP 404 — GitHub removed it.
@@ -445,8 +450,11 @@ exceptions:
         prevents any FUTURE PCI-DSS operational repo from going public without
         the same documented_risk_acceptance pattern.
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-09-30"
-      expires: "2026-12-29"
+      # RENEWED 2026-12-08 (agent pass): live repos/jolarca-payments.yml launch_status is still
+      # `planned` (not operational) and the repo remains public — the exit trigger is unmet.
+      # Approval event = merge (§1).
+      approved_on: "2026-12-08"
+      expires: "2027-03-08"
       exit_trigger: >-
         jolarca-payments promoted to operational launch_status AND either (a)
         flipped private, or (b) risk acceptance re-authorised with fresh
@@ -467,8 +475,10 @@ exceptions:
         secret_scan gate prevent secrets entering git. The control plane
         holds Terraform definitions and YAML declarations, not payment data.
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-09-30"
-      expires: "2026-12-29"
+      # RENEWED 2026-12-08 (agent pass): deliberate public per ADR-0007; the org now has 0 private
+      # repos (live), so the public-visibility acceptance stands unchanged. Approval event = merge.
+      approved_on: "2026-12-08"
+      expires: "2027-03-08"
       exit_trigger: >-
         jolarca-control flipped private (would require ADR-0007 reversal)
         or risk acceptance re-authorised with fresh 90-day expiry.
@@ -488,8 +498,11 @@ exceptions:
         secret_scan gate prevent secrets entering git. All repos now
         declared public with internal classification.
       approved_by: "Gintaras Kazlauskas"
-      approved_on: "2026-09-30"
-      expires: "2026-12-29"
+      # RENEWED 2026-12-08 (agent pass): GitHub's public migration is the steady state (live: 0
+      # non-public repos in the org); the exit trigger (flip back to private) is unmet. Approval
+      # event = merge (§1).
+      approved_on: "2026-12-08"
+      expires: "2027-03-08"
       exit_trigger: >-
         Repos flipped back to private, or risk acceptance re-authorised
         with fresh 90-day expiry.
