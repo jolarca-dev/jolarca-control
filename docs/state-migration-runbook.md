@@ -670,6 +670,106 @@ resource "github_repository_ruleset" "main" {
 }
 ```
 
+### Step 6b-vendor — vendor cannot take consent's inert mirror; adoption is BLOCKED (D-93, D-46)
+
+**Do not copy the consent fence above for vendor.** Consent imported inertly only because its
+live ruleset carried *just* the three boolean rules (`deletion`, `non_fast_forward`,
+`required_linear_history`) — no `pull_request`, no `required_status_checks`. Measured live
+2026-11-21 from `gh api repos/jolarca-dev/jolarca-vendor/rulesets/24138288`, **vendor's ruleset
+is strictly richer**: enforcement `active`, target `branch`, `bypass_actors []`,
+`current_user_can_bypass never`, conditions `ref_name { include = ["~DEFAULT_BRANCH"] }`, and
+rules = the three booleans **plus** `pull_request` (`required_approving_review_count = 0`,
+`allowed_merge_methods = [merge, squash, rebase]`, and two fields the provider cannot express)
+**plus** `required_status_checks` (`strict = false`, empty context list).
+
+That asymmetry makes vendor's D-46 option-A adoption impossible at the current provider, for two
+independent reasons:
+
+1. **An inert mirror must contain rule blocks, and the extractor refuses those as non-inert.** A
+   faithful mirror of vendor is:
+
+   ```hcl
+   # rulesets.tf — vendor D-46 option A, NOT YET SAFE TO IMPORT/COMMIT (provider gap below).
+   # resource label is `vendor`, not `main`: rulesets.tf already owns "main" for consent, and two
+   # files declaring "main" fail `terraform validate` (D-94). This block contains pull_request and
+   # required_status_checks, so extract_adoption_block.py classifies it as stage-2 (adds rules) and
+   # will NOT emit it as an inert adoption — which is correct for vendor.
+   resource "github_repository_ruleset" "vendor" {
+     for_each = toset(["jolarca-vendor"])
+
+     repository  = each.value
+     name        = "protect-main"
+     target      = "branch"
+     enforcement = "active"
+
+     conditions {
+       ref_name {
+         include = ["~DEFAULT_BRANCH"]
+         exclude = []
+       }
+     }
+
+     rules {
+       deletion                = true
+       non_fast_forward        = true
+       required_linear_history = true
+
+       pull_request {
+         required_approving_review_count   = 0
+         dismiss_stale_reviews_on_push     = false
+         require_code_owner_review         = false
+         require_last_push_approval        = false
+         required_review_thread_resolution = false
+         # CANNOT BE REPRESENTED at integrations/github 6.13.0, but IS live:
+         #   require_extra_approval_for_unattributed_changes = true
+         #   dismissal_restriction { enabled = false, allowed_actors = [] }
+       }
+
+       required_status_checks {
+         strict_required_status_checks_policy = false
+         # required_check = []  (live has zero contexts today)
+       }
+     }
+   }
+   ```
+
+   Because it carries `pull_request {` / `required_status_checks {`, `is_adoption()` is false, so
+   `make adoption-block --repo jolarca-vendor` correctly reports **REFUSED / exit 1** (no inert
+   adoption fence targets vendor). That refusal is the safe pre-state — keep it.
+
+2. **Even the full mirror above is not inert at 6.13.0.** The provider omits
+   `require_extra_approval_for_unattributed_changes` and `dismissal_restriction`, both live on
+   vendor (measured again 2026-11-21 via `drift_detect.py`, `ruleset_attribute_limits`). So after
+   import, `terraform plan` reads an **update** that would strip `require_extra_approval_for_unattributed_changes
+   = true` — silently removing a live control — and `check_plan_safety.sh` refuses the ruleset change
+   (D-84). There is no config this provider can hold that plans `no-op` against vendor's live body.
+
+**Consequence for the reader of D-93.** The 3-boolean consent-style shape is a **trap** for vendor:
+`extract_adoption_block.py` would emit it (exit 0) because it has no rule blocks, but applying it
+*removes vendor's `pull_request` rule*, making `main` **directly pushable** — the exact failure
+`policy/repo-defaults.yml` and D-93 exist to prevent. Do not author that fence. If you have already
+written it, delete it; the whole point of the block-syntax selector is that an under-specified mirror
+looks inert to the tool and is destructive on apply.
+
+**Prerequisite to unblock (the D-46 "provider bump").** Vendor enters Terraform custody only when the
+`integrations/github` provider models `require_extra_approval_for_unattributed_changes` and
+`dismissal_restriction`, so a mirror exists that plans `no-op`. Verify before adopting:
+
+```bash
+.venv/bin/python scripts/extract_adoption_block.py --repo jolarca-vendor --check
+# expect today: REFUSED, exit 1 — "no inert adoption fence targets jolarca-vendor"
+# expect after the bump + a faithful mirror: OK, and step 3's per-address query reads ["no-op"]
+```
+
+Until then the correct disposition of the vendor enforcement gap is **not** a half-adoption — it is
+either (i) hold D-93 open and require the check out of the inert-mirror path once the provider
+supports it, or (ii) record a dated risk acceptance in `policy/compliance-gates.yml` naming the
+provider gap as `blocked_by`. Silence (leaving 0 required checks ungoverned) is the one option
+§6 forbids.
+
+> Consent's own history (D-46 note above: "dr and vendor follow after a provider bump") already
+> anticipated this. This subsection makes the anticipation measurable rather than a comment.
+
 **2. Import (operator-run).** The provider's importer calls `parseID2`, which splits on
 `:` — so the id is `<repo>:<ruleset_id>`, and the **numeric** ruleset id from the list call,
 not the name (the `…/rulesets/protect-main` form returns HTTP 404).
